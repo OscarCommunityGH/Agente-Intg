@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TéVida - Recomendador de Té Medicinal</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f0f8ea 100%);
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #2e7d32;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    input, select, textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 12px;
+      border: 2px solid #c8e6c9;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2e7d32;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    button {
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #1b5e20;
+    }
+    button:disabled {
+      background-color: #a5d6a7;
+      cursor: not-allowed;
+    }
+    .resultado {
+      margin-top: 30px;
+      font-size: 18px;
+      color: #4e342e;
+      background-color: #fff8e1;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 5px solid #2e7d32;
+      display: none;
+      text-align: left;
+    }
+    .resultado h3 {
+      margin-top: 0;
+      color: #2e7d32;
+    }
+    .advertencia {
+      background-color: #fff3cd;
+      border-left: 5px solid #ff6f00;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 8px;
+      text-align: left;
+    }
+    .advertencia strong {
+      color: #e65100;
+    }
+    .etico {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+      font-style: italic;
+      color: #666;
+      font-size: 14px;
+    }
+    .disclaimer {
+      background-color: #ffebee;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #c62828;
+      border: 2px solid #ef5350;
+    }
+    .info-icon {
+      color: #2e7d32;
+      font-size: 12px;
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 TéVida</h1>
+    <p class="subtitle">Recomendaciones herbales personalizadas para tu bienestar</p>
+
+    <form id="formulario" onsubmit="return mostrarRecomendacion(event)">
+      <div class="form-group">
+        <label for="edad">Edad: <span class="info-icon">ℹ️</span></label>
+        <input type="number" id="edad" min="1" max="120" required placeholder="Ingresa tu edad">
+      </div>
+      <!--Hecho por Oscar :v-->
+      <div class="form-group">
+        <label for="sintoma">Síntoma o malestar:</label>
+        <select id="sintoma" required>
+          <option value="">--Selecciona un síntoma--</option>
+          <option value="Resfriado">Resfriado / Gripe</option>
+          <option value="Estrés">Estrés / Ansiedad</option>
+          <option value="Indigestión">Indigestión / Malestar estomacal</option>
+          <option value="Dolor muscular">Dolor muscular</option>
+          <option value="Insomnio">Insomnio / Dificultad para dormir</option>
+          <option value="Dolor de cabeza">Dolor de cabeza</option>
+          <option value="Tos">Tos</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="alergias">Alergias conocidas (opcional):</label>
+        <textarea id="alergias" placeholder="Ej: Polen, manzanilla, menta, etc."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="padecimientos">Padecimientos crónicos o medicamentos actuales (opcional):</label>
+        <textarea id="padecimientos" placeholder="Ej: Diabetes, hipertensión, medicamentos anticoagulantes, embarazo, etc."></textarea>
+      </div>
+
+      <button type="submit">🔍 Obtener Recomendación</button>
+    </form>
+
+    <div class="resultado" id="resultado"></div>
+
+    <div class="disclaimer">
+      ⚠️ <strong>Importante:</strong> Esta aplicación proporciona información general sobre remedios herbales tradicionales. NO sustituye el diagnóstico, tratamiento o consejo de un profesional de la salud. Consulta siempre con tu médico antes de usar cualquier remedio herbal, especialmente si estás embarazada, amamantando, tomas medicamentos o tienes condiciones médicas.
+    </div>
+  </div>
+
+  <script>
+    function mostrarRecomendacion(event) {
+      event.preventDefault();
+      
+      const edad = parseInt(document.getElementById("edad").value);
+      const sintoma = document.getElementById("sintoma").value;
+      const alergias = document.getElementById("alergias").value.toLowerCase();
+      const padecimientos = document.getElementById("padecimientos").value.toLowerCase();
+      
+      let recomendacion = "";
+      let valorEtico = "";
+      let advertencias = [];
+      let contraindicaciones = [];
+
+      // Validaciones por edad
+      if (edad < 12) {
+        advertencias.push("Los niños menores de 12 años requieren supervisión médica especial. Las dosis deben ser ajustadas por un pediatra.");
+      }
+      
+      if (edad >= 65) {
+        advertencias.push("Los adultos mayores pueden tener mayor sensibilidad a las hierbas. Consulta con tu médico antes de usar remedios herbales.");
+      }
+
+      // Recomendaciones según síntoma
+      if (sintoma === "Resfriado") {
+        recomendacion = "🍃 <strong>Té de Eucalipto y Menta</strong><br>Prepara una infusión con hojas de eucalipto y menta fresca. Ayuda a descongestionar las vías respiratorias.";
+        valorEtico = "Valor ético: Cuidado físico y alivio natural";
+        
+        if (alergias.includes("eucalipto") || alergias.includes("menta")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+        if (edad < 6) {
+          advertencias.push("El eucalipto no es recomendado para niños menores de 6 años.");
+        }
+      } 
+      else if (sintoma === "Estrés") {
+        recomendacion = "🍃 <strong>Té de Toronjil y Manzanilla</strong><br>Infusión relajante que ayuda a calmar la ansiedad y el estrés. Toma una taza antes de dormir.";
+        valorEtico = "Valor ético: Paz interior y autocuidado emocional";
+        
+        if (alergias.includes("manzanilla") || alergias.includes("toronjil")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+        if (padecimientos.includes("sedante") || padecimientos.includes("ansiolítico")) {
+          advertencias.push("Si tomas medicamentos sedantes o ansiolíticos, consulta con tu médico ya que puede haber interacción.");
+        }
+      } 
+      else if (sintoma === "Indigestión") {
+        recomendacion = "🍃 <strong>Té de Hierbabuena y Anís</strong><br>Infusión digestiva que ayuda a aliviar la hinchazón y los gases. Toma después de las comidas.";
+        valorEtico = "Valor ético: Bienestar digestivo y equilibrio";
+        
+        if (alergias.includes("hierbabuena") || alergias.includes("anis") || alergias.includes("anís")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+        if (padecimientos.includes("reflujo") || padecimientos.includes("gerd")) {
+          advertencias.push("La menta puede empeorar el reflujo gastroesofágico en algunas personas.");
+        }
+      } 
+      else if (sintoma === "Dolor muscular") {
+        recomendacion = "🍃 <strong>Té de Jengibre y Cúrcuma</strong><br>Infusión antiinflamatoria. Agrega una rodaja de jengibre y media cucharadita de cúrcuma en agua caliente.";
+        valorEtico = "Valor ético: Alivio del dolor y bienestar físico";
+        
+        if (alergias.includes("jengibre") || alergias.includes("cúrcuma")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+        if (padecimientos.includes("anticoagulante") || padecimientos.includes("warfarina") || padecimientos.includes("aspirina")) {
+          advertencias.push("El jengibre y la cúrcuma pueden aumentar el riesgo de sangrado si tomas anticoagulantes.");
+        }
+      } 
+      else if (sintoma === "Insomnio") {
+        recomendacion = "🍃 <strong>Té de Valeriana y Pasiflora</strong><br>Infusión relajante para mejorar la calidad del sueño. Toma 30 minutos antes de dormir.";
+        valorEtico = "Valor ético: Descanso reparador y salud mental";
+        
+        if (padecimientos.includes("sedante") || padecimientos.includes("antidepresivo")) {
+          advertencias.push("Puede interactuar con medicamentos sedantes o antidepresivos. Consulta con tu médico.");
+        }
+        if (edad < 12) {
+          advertencias.push("La valeriana no es recomendada para niños sin supervisión médica.");
+        }
+      } 
+      else if (sintoma === "Dolor de cabeza") {
+        recomendacion = "🍃 <strong>Té de Menta y Lavanda</strong><br>Infusión que ayuda a aliviar tensiones. Puedes también inhalar el vapor para mayor efecto.";
+        valorEtico = "Valor ético: Alivio natural y bienestar";
+        
+        if (alergias.includes("menta") || alergias.includes("lavanda")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+      } 
+      else if (sintoma === "Tos") {
+        recomendacion = "🍃 <strong>Té de Gordolobo y Miel</strong><br>Infusión expectorante. Agrega miel pura para potenciar el efecto calmante en la garganta.";
+        valorEtico = "Valor ético: Alivio respiratorio natural";
+        
+        if (edad < 1) {
+          contraindicaciones.push("⛔ La miel NO debe darse a bebés menores de 1 año por riesgo de botulismo.");
+        }
+        if (alergias.includes("miel") || alergias.includes("gordolobo")) {
+          contraindicaciones.push("⛔ Tienes alergia a uno de los ingredientes recomendados.");
+        }
+      }
+
+      // Advertencias generales según padecimientos
+      if (padecimientos.includes("embarazo") || padecimientos.includes("embarazada")) {
+        advertencias.push("🤰 Durante el embarazo, muchas hierbas están contraindicadas. Consulta SIEMPRE con tu médico antes de consumir cualquier té herbal.");
+      }
+      
+      if (padecimientos.includes("lactancia") || padecimientos.includes("amamantando")) {
+        advertencias.push("🤱 Durante la lactancia, consulta con tu médico ya que algunos compuestos pueden pasar a la leche materna.");
+      }
+      
+      if (padecimientos.includes("diabetes")) {
+        advertencias.push("Algunas hierbas pueden afectar los niveles de azúcar en sangre. Monitorea tus niveles con cuidado.");
+      }
+      
+      if (padecimientos.includes("hipertensión") || padecimientos.includes("presión alta")) {
+        advertencias.push("Algunas hierbas pueden afectar la presión arterial. Consulta con tu cardiólogo.");
+      }
+
+      // Mostrar resultados
+      let html = `<h3>Tu Recomendación Personalizada</h3>`;
+      
+      if (contraindicaciones.length > 0) {
+        html += `<div class="advertencia">
+          <strong>⚠️ CONTRAINDICACIONES IMPORTANTES:</strong><br>
+          ${contraindicaciones.join('<br>')}
+          <br><br><strong>Recomendación alternativa:</strong> Consulta con un herbolario o médico para una opción segura según tu perfil.
+        </div>`;
+      } else {
+        html += `<p>${recomendacion}</p>`;
+        
+        if (advertencias.length > 0) {
+          html += `<div class="advertencia">
+            <strong>⚠️ Advertencias importantes:</strong><br>
+            ${advertencias.join('<br>')}
+          </div>`;
+        }
+        
+        html += `<div class="etico">${valorEtico}</div>`;
+      }
+
+      document.getElementById("resultado").innerHTML = html;
+      document.getElementById("resultado").style.display = "block";
+      
+      // Scroll suave al resultado
+      document.getElementById("resultado").scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      
+      return false;
+    }
+  </script>
+</body>
+</html>
